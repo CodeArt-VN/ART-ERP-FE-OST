@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
@@ -16,7 +16,7 @@ import { PopoverPage } from '../../SYS/popover/popover.page';
 })
 export class BranchPage extends PageBase {
 	itemsState: any = [];
-	isAllRowOpened = false;
+	isAllRowOpened = true;
 	noCheckDirty = false;
 
 	constructor(
@@ -35,25 +35,32 @@ export class BranchPage extends PageBase {
 		this.query.AllParent = true;
 	}
 
-	loadData(event) {
-		this.query.Id = this.env.selectedBranchAndChildren;
-		super.loadData(event);
-	}
-
 	loadedData(event) {
 		this.items.forEach((i) => {
 			this.getBranchType(i);
 			i.AdministrationManager = lib.getAttrib(i.IDAdministrationManager, this.items);
 		});
 
+		this.rebuildItemsState();
+		super.loadedData(event);
+	}
+
+	/** List UI binds itemsState (tree), not items — keep them in sync after delete/archive. */
+	removeSelectedItems() {
+		const ids = new Set((this.selectedItems || []).map((i) => i?.Id).filter((id) => id != null));
+		this.items = this.items.filter((x) => !ids.has(x?.Id));
+		this.selectedItems = [];
+		this.rebuildItemsState();
+	}
+
+	onListItemsPatched() {
+		this.rebuildItemsState();
+	}
+
+	rebuildItemsState() {
 		this.buildFlatTree(this.items, this.itemsState, this.isAllRowOpened).then((resp: any) => {
 			this.itemsState = resp;
 		});
-		super.loadedData(event);
-		setTimeout(() => {
-			let i = this.itemsState[0];
-			if (i) this.toggleRow(this.itemsState, i, true);
-		}, 100);
 	}
 
 	getBranchType(branch) {
@@ -120,7 +127,9 @@ export class BranchPage extends PageBase {
 			},
 			cssClass: 'modal90',
 		});
-		return await modal.present();
+		await modal.present();
+		const { data } = await modal.onWillDismiss();
+		if (data) this.refresh();
 	}
 
 	lastIDParent = this.env.selectedBranch;

@@ -1,88 +1,70 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button (click)="printQRCode()" class="ion-hide-sm-down" *ngIf="selectedItems.length>0" title="{{'Print QR code' | translate}}">
+		<ion-button (click)="printQRCode()" class="ion-hide-sm-down" *ngIf="selectedItems.length > 0" title="{{'Print QR code' | translate}}">
 			<ion-icon name="qr-code-outline"></ion-icon>
 		</ion-button>
 	</app-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" appScrollbarTheme class="scrollx">
-	<ion-refresher [disabled]="!pageConfig.refresher" [disabled]="!pageConfig.refresher" slot="fixed" (ionRefresh)="refresh($event)">
-		<ion-refresher-content></ion-refresher-content>
-	</ion-refresher>
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature" vertical="top" horizontal="end" slot="fixed">
-		<div class="ion-padding"></div>
-	</ion-fab>
+<ion-content [fullscreen]="true" appScrollbarTheme class="left scrollx" forceOverscroll="false">
+	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
 
-	<section class="table">
-		<header class="bold">
-			<div class="col-checkbox cell"></div>
-			<div class="hide-small col-id cell">Id</div>
-			<div class="col-name cell" (click)="toggleRowAll()">
-				<ion-icon class="min-btn" [name]="!isAllRowOpened? 'add-circle-outline':'remove-circle-outline'"></ion-icon>
-				{{'Name' | translate}}
-				<ion-icon *ngIf="sort.Name" [name]="sort.Name == 'Name'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Keyword" name="search" color="primary"></ion-icon>
-			</div>
-		</header>
-		<form (submit)="refresh()" action="#">
-			<header class="filter" *ngIf="pageConfig.isShowSearch">
-				<div class="col-checkbox cell"></div>
-				<div class="hide-small col-id cell"></div>
-				<div class="col-name cell">
-					<input
-						[ngModelOptions]="{standalone: true}"
-						[(ngModel)]="query.Keyword"
-						class="c-input"
-						[ngClass]="{active: query.Keyword}"
-						placeholder="Tìm theo tên hoặc mã..."
-						type="text"
-					/>
-					<ion-icon (click)="query.Keyword=''; refresh()" *ngIf="query.Keyword" name="close"></ion-icon>
-				</div>
-				<button mat-raised-button type="submit" style="display: none">Search</button>
-			</header>
-		</form>
+	<div class="safe-max-width">
+		<app-data-table
+			class="box-shadow responsive"
+			[rows]="itemsState"
+			[trackBy]="'Id'"
+			[isTreeList]="true"
+			[(selectedRows)]="selectedItems"
+			[showSpinner]="pageConfig.showSpinner"
+			[showFilter]="pageConfig.isShowSearch"
+			[(query)]="query"
+			(dataInfinite)="loadData($event)"
+			(filter)="onDatatableFilter($event)"
+			(sort)="onSort($event)"
+			(selectedRowsChange)="showCommandBySelectedRows($event)"
+		>
+			<datatable-column [checkbox]="true" name=""></datatable-column>
+			<datatable-column class="col-id" name="#" property="Id" [navLink]="pageConfig.pageName"></datatable-column>
+			<datatable-column class="col-name" name="Name" property="Name">
+				<ng-template datatable-header-template>
+					<ion-icon class="min-btn" [name]="!isAllRowOpened ? 'add-circle-outline' : 'remove-circle-outline'" (click)="toggleRowAll()"></ion-icon>
+					<span (click)="toggleRowAll()">{{ 'Name' | translate }}</span>
+				</ng-template>
+				<ng-template let-i="row" datatable-cell-template>
+					<ng-container *ngFor="let w of i.levels; let k = index"><span class="spacing" *ngIf="k > 0"></span></ng-container>
+					<ion-icon
+						(click)="toggleRow(itemsState, i, true)"
+						class="min-btn clickable"
+						[name]="i.HasChild ? (!i.showdetail ? 'chevron-forward-outline' : 'chevron-down-outline') : ''"
+						*ngIf="i.HasChild"
+					></ion-icon>
+					<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
+					<ion-icon class="min-btn" [color]="i.IsHeadOfDepartment ? 'primary' : ''" [name]="i.Icon"></ion-icon>
 
-		<ng-container *ngIf="itemsState.length && pageConfig.showSpinner==false">
-			<ng-container *ngFor="let i of itemsState; let j = index;">
-				<div class="row" *ngIf="i.show" [ngClass]="{odd: j % 2 != 0}" [ngClass]="{selected: i.checked}">
-					<div class="col-checkbox cell">
-						<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
-					</div>
-					<div (click)="nav(this.pageConfig.pageName+'/'+i.Id,'forward')" class="hide-small col-id cell">
-						<a [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]">{{i.Id}}</a>
-					</div>
-
-					<div [ngClass]="i.HasChild? ('bold ') : ('')" class="col-name cell">
-						<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
-						<ion-icon
-							(click)="toggleRow(itemsState, i, true);"
-							class="min-btn clickable"
-							[name]="i.HasChild? (!i.showdetail? 'chevron-forward-outline':'chevron-down-outline') : ''"
-						></ion-icon>
-						<ion-icon class="min-btn" [color]="i.IsHeadOfDepartment?'primary':''" [name]="i.Icon"></ion-icon>
-
-						<span class="clickable" (click)="showModal(i)">
-							<ion-text *ngIf="i.Code" color="primary">{{i.Code}}</ion-text>
-							{{i.Name}}
-							<span *ngIf="i.ShortName"> - {{i.ShortName}}</span>
-							<span *ngIf="i.IsDisabled">
-								-
-								<ion-icon color="warning" class="min-btn" name="archive"></ion-icon
-							></span>
+					<span class="clickable" [ngClass]="i.HasChild ? 'bold' : ''" (click)="showModal(i)">
+						<ion-text *ngIf="i.Code" color="primary">{{ i.Code }}</ion-text>
+						{{ i.Name }}
+						<span *ngIf="i.ShortName"> - {{ i.ShortName }}</span>
+						<span *ngIf="i.IsDisabled">
+							-
+							<ion-icon color="warning" class="min-btn" name="archive"></ion-icon>
 						</span>
-						&nbsp;
+					</span>
+					&nbsp;
+					<a
+						*ngIf="i.HasChild"
+						[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+						class="clickable"
+						[routerLink]="['/functional-matrix/' + i.Id]"
+						(mousedown)="$event.stopPropagation()"
+					>
+						<ion-icon name="open-outline"></ion-icon>
+					</a>
+				</ng-template>
+			</datatable-column>
+		</app-data-table>
+	</div>
 
-						<div *ngIf="i.HasChild">
-							<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/functional-matrix/' + i.Id]" (mousedown)="$event.stopPropagation()"
-								><ion-icon name="open-outline"></ion-icon
-							></a>
-						</div>
-					</div>
-				</div>
-			</ng-container>
-		</ng-container>
-	</section>
-	<app-page-message [itemsLength]="itemsState.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
+	<div class="ion-padding"></div>
 </ion-content>
