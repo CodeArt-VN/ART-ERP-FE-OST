@@ -54,7 +54,13 @@ export class BranchPage extends PageBase {
 	}
 
 	onListItemsPatched() {
+		this.items.forEach((i) => this.getBranchType(i));
 		this.rebuildItemsState();
+	}
+
+	enrichListItem(row: any) {
+		if (row) this.getBranchType(row);
+		return row;
 	}
 
 	rebuildItemsState() {
@@ -128,8 +134,9 @@ export class BranchPage extends PageBase {
 			cssClass: 'modal90',
 		});
 		await modal.present();
-		const { data } = await modal.onWillDismiss();
-		if (data) this.refresh();
+		// Save already publishListUpsert → applyListEvent + onListItemsPatched.
+		// Full refresh here can leave the tree showing only the edited row.
+		await modal.onWillDismiss();
 	}
 
 	lastIDParent = this.env.selectedBranch;

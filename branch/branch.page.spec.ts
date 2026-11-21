@@ -50,7 +50,7 @@ describe('BranchPage', () => {
 		expect(component.query.Id).toBeUndefined();
 	});
 
-	it('should refresh list when modal dismisses after save', async () => {
+	it('showModal should not full-refresh on dismiss (list syncs via publishListUpsert)', async () => {
 		const modal = {
 			present: jasmine.createSpy('present').and.resolveTo(undefined),
 			onWillDismiss: jasmine.createSpy('onWillDismiss').and.resolveTo({ data: true }),
@@ -61,20 +61,13 @@ describe('BranchPage', () => {
 		await component.showModal({ Id: 1, IDParent: 0 });
 
 		expect(modal.present).toHaveBeenCalled();
-		expect(component.refresh).toHaveBeenCalled();
+		expect(modal.onWillDismiss).toHaveBeenCalled();
+		expect(component.refresh).not.toHaveBeenCalled();
 	});
 
-	it('should not refresh when modal dismisses without save', async () => {
-		const modal = {
-			present: jasmine.createSpy('present').and.resolveTo(undefined),
-			onWillDismiss: jasmine.createSpy('onWillDismiss').and.resolveTo({ data: undefined }),
-		};
-		modalController.create.and.resolveTo(modal as any);
-		spyOn(component, 'refresh');
-
-		await component.showModal({ Id: 1, IDParent: 0 });
-
-		expect(component.refresh).not.toHaveBeenCalled();
+	it('enrichListItem should set branch Icon', () => {
+		const row: any = { Type: 'Department' };
+		expect(component.enrichListItem(row).Icon).toBe('sitemap');
 	});
 
 	it('should default to all rows opened', () => {
@@ -114,5 +107,44 @@ describe('BranchPage', () => {
 		expect(component.items.map((i) => i.Id)).toEqual([1]);
 		expect(component.selectedItems).toEqual([]);
 		expect(component.itemsState.map((i) => i.Id)).toEqual([1]);
+	});
+
+	it('onListItemsPatched should rebuild tree so all expanded rows stay visible', async () => {
+		const root: any = { Id: 1, IDParent: null, Name: 'Root', Sort: 1 };
+		const child: any = { Id: 2, IDParent: 1, Name: 'Child', Sort: 1 };
+		component.items = [root, child];
+		component.isAllRowOpened = true;
+		component.itemsState = [];
+		await component.rebuildItemsState();
+		expect(component.itemsState.filter((r) => r.show !== false).map((r) => r.Id)).toEqual([1, 2]);
+
+		// Simulate upsert replacing the child object (publishListUpsert → applyListEvent)
+		component.items = [root, { ...child, Name: 'Child-edited' }];
+		component.onListItemsPatched();
+		await Promise.resolve();
+
+		expect(component.itemsState.filter((r) => r.show !== false).map((r) => r.Id)).toEqual([1, 2]);
+		expect(component.itemsState.find((r) => r.Id === 2).Name).toBe('Child-edited');
+	});
+
+	it('onListItemsPatched should show newly created child even if parent was collapsed', async () => {
+		const root: any = { Id: 1, IDParent: null, Name: 'Root', Sort: 1 };
+		const child: any = { Id: 2, IDParent: 1, Name: 'Child', Sort: 1 };
+		component.items = [root, child];
+		component.isAllRowOpened = true;
+		component.itemsState = [];
+		await component.rebuildItemsState();
+		component.itemsState.find((r) => r.Id === 1).showdetail = false;
+		component.itemsState.find((r) => r.Id === 2).show = false;
+
+		const created: any = { Id: 3, IDParent: 1, Name: 'Created', Sort: 2, Type: 'Team' };
+		component.items = [root, child, created];
+		component.onListItemsPatched();
+		await Promise.resolve();
+
+		expect(component.itemsState.find((r) => r.Id === 1).showdetail).toBe(true);
+		expect(component.itemsState.find((r) => r.Id === 3).show).toBe(true);
+		expect(component.itemsState.find((r) => r.Id === 3).Icon).toBe('people');
+		expect(component.itemsState.filter((r) => r.show !== false).map((r) => r.Id)).toEqual([1, 2, 3]);
 	});
 });
