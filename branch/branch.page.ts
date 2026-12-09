@@ -3,7 +3,7 @@ import { NavController, ModalController, AlertController, LoadingController, Pop
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { lib } from 'src/app/services/static/global-functions';
-import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { OST_BranchService } from '../.services/ost-branch.service';
 import { BranchDetailPage } from '../branch-detail/branch-detail.page';
 import { NavigationExtras, Router } from '@angular/router';
 import { PopoverPage } from '../../SYS/popover/popover.page';
@@ -20,7 +20,8 @@ export class BranchPage extends PageBase {
 	noCheckDirty = false;
 
 	constructor(
-		public pageProvider: BRA_BranchProvider,
+		public pageProvider: OST_BranchService,
+		public branchService: OST_BranchService,
 		public popoverCtrl: PopoverController,
 		public router: Router,
 		public modalController: ModalController,
@@ -91,7 +92,7 @@ export class BranchPage extends PageBase {
 	printQRCode() {
 		let query = { Id: this.selectedItems.map((d) => d.Id) };
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'BRA/Branch/getStaticPaymentQRCode', query).toPromise())
+			.showLoading('Please wait for a few moments', this.branchService.getStaticPaymentQRCode(query))
 			.then((resp: any) => {
 				if (resp) {
 					console.log(resp);
@@ -166,12 +167,11 @@ export class BranchPage extends PageBase {
 		});
 		popover.onDidDismiss().then((result: any) => {
 			if (result.data) {
-				this.pageProvider.commonService
-					.connect('GET', 'BRA/Branch/MoveBranch', {
+				this.branchService
+					.moveBranch({
 						Ids: this.selectedItems.map((m) => m.Id),
 						IDBranch: result.data.branch.Id,
 					})
-					.toPromise()
 					.then((_) => {
 						this.env.showMessage('Unit changed', 'success');
 						this.refresh();

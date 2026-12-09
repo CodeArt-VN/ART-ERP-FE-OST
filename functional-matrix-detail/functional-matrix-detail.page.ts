@@ -3,7 +3,7 @@ import { NavController, ModalController, NavParams, LoadingController, AlertCont
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { OST_FunctionalMatrixProvider } from 'src/app/services/static/services.service';
+import { OST_FunctionalMatrixService } from '../.services/ost-functional-matrix.service';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { lib } from 'src/app/services/static/global-functions';
 
@@ -25,7 +25,7 @@ export class FunctionalMatrixDetailPage extends PageBase {
 	];
 
 	constructor(
-		public pageProvider: OST_FunctionalMatrixProvider,
+		public pageProvider: OST_FunctionalMatrixService,
 		public env: EnvService,
 		public navCtrl: NavController,
 		public route: ActivatedRoute,
@@ -112,9 +112,8 @@ export class FunctionalMatrixDetailPage extends PageBase {
 				objPost.push(submitValue);
 			}
 		});
-		this.pageProvider.commonService
-			.connect('POST', 'OST/FunctionalMatrix/PostItems', objPost)
-			.toPromise()
+		this.pageProvider
+			.postItems(objPost)
 			.then((resp: any) => {
 				this.savedState = true;
 				this.env.showMessage('SAVE_SUCCESS', 'success');
