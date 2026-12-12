@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-functional-matrix-detail',
 	templateUrl: './functional-matrix-detail.page.html',
 	styleUrls: ['./functional-matrix-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FunctionalMatrixDetailPage extends PageBase {
@@ -68,7 +69,7 @@ export class FunctionalMatrixDetailPage extends PageBase {
 			this.addFormGroup(i);
 		});
 		if (!this.pageConfig.canEdit) {
-			this.formArray.controls.forEach((fg: FormGroup) => {
+			this.formArray.controls.forEach((fg: any) => {
 				if (fg.value.Id) {
 					fg.disable();
 				}
@@ -95,10 +96,10 @@ export class FunctionalMatrixDetailPage extends PageBase {
 		this.preLoadData();
 	}
 	savedState = false;
-	async saveChange(isContinue?:any) {
+	async saveChange(isContinue?: any) {
 		let objPost = [];
 		let groups = this.formArray.controls;
-		groups.forEach(async (g: FormGroup) => {
+		groups.forEach(async (g: any) => {
 			g.updateValueAndValidity();
 			if (!g.valid) {
 				let invalidControls = this.findInvalidControlsRecursive(g);
@@ -112,23 +113,21 @@ export class FunctionalMatrixDetailPage extends PageBase {
 				objPost.push(submitValue);
 			}
 		});
-		this.pageProvider
-			.postItems(objPost)
-			.then((resp: any) => {
-				this.savedState = true;
-				this.env.showMessage('SAVE_SUCCESS', 'success');
-				if (!isContinue) this.modalController.dismiss(this.savedState);
-				else {
-					this.formArray = new FormArray([]);
-					this.items.forEach((i) => {
-						i.Id = 0;
-						this.addFormGroup(i);
-					});
-					this.loadedData();
-				}
-			});
+		this.pageProvider.postItems(objPost).then((resp: any) => {
+			this.savedState = true;
+			this.env.showMessage('SAVE_SUCCESS', 'success');
+			if (!isContinue) this.modalController.dismiss(this.savedState);
+			else {
+				this.formArray = new FormArray([]);
+				this.items.forEach((i) => {
+					i.Id = 0;
+					this.addFormGroup(i);
+				});
+				this.loadedData();
+			}
+		});
 	}
-	async closeModal(){
+	async closeModal() {
 		this.modalController.dismiss(this.savedState);
 	}
 	async deleteFG(fg, idx) {

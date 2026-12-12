@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AlertController, IonicModule, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, IonicModule, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { HistoryService } from 'src/app/services/custom/history.service';
 import { BRA_BranchProvider } from 'src/app/services/static/services.service';
