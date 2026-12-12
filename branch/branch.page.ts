@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { lib } from 'src/app/services/static/global-functions';
@@ -12,6 +12,7 @@ import { PopoverPage } from '../../SYS/popover/popover.page';
 	selector: 'app-branch',
 	templateUrl: 'branch.page.html',
 	styleUrls: ['branch.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BranchPage extends PageBase {

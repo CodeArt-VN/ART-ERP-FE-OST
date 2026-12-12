@@ -1,8 +1,10 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button (click)="printQRCode()" class="ion-hide-sm-down" *ngIf="selectedItems.length > 0" title="{{'Print QR code' | translate}}">
+		@if (selectedItems.length > 0) {
+		<ion-button (click)="printQRCode()" class="ion-hide-sm-down" title="{{'Print QR code' | translate}}">
 			<ion-icon name="qr-code-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
@@ -32,35 +34,36 @@
 					<span (click)="toggleRowAll()">{{ 'Name' | translate }}</span>
 				</ng-template>
 				<ng-template let-i="row" datatable-cell-template>
-					<ng-container *ngFor="let w of i.levels; let k = index"><span class="spacing" *ngIf="k > 0"></span></ng-container>
+					@for (w of i.levels; track w; let k = $index) { @if (k > 0) {
+					<span class="spacing"></span>
+					} } @if (i.HasChild) {
 					<ion-icon
 						(click)="toggleRow(itemsState, i, true)"
 						class="min-btn clickable"
 						[name]="i.HasChild ? (!i.showdetail ? 'chevron-forward-outline' : 'chevron-down-outline') : ''"
-						*ngIf="i.HasChild"
 					></ion-icon>
-					<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
+					} @if (!i.HasChild) {
+					<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+					}
 					<ion-icon class="min-btn" [color]="i.IsHeadOfDepartment ? 'primary' : ''" [name]="i.Icon"></ion-icon>
 
 					<span class="clickable" [ngClass]="i.HasChild ? 'bold' : ''" (click)="showModal(i)">
-						<ion-text *ngIf="i.Code" color="primary">{{ i.Code }}</ion-text>
-						{{ i.Name }}
-						<span *ngIf="i.ShortName"> - {{ i.ShortName }}</span>
-						<span *ngIf="i.IsDisabled">
+						@if (i.Code) {
+						<ion-text color="primary">{{ i.Code }}</ion-text>
+						} {{ i.Name }} @if (i.ShortName) {
+						<span> - {{ i.ShortName }}</span>
+						} @if (i.IsDisabled) {
+						<span>
 							-
 							<ion-icon color="warning" class="min-btn" name="archive"></ion-icon>
 						</span>
+						}
 					</span>
-					&nbsp;
-					<a
-						*ngIf="i.HasChild"
-						[ngClass]="{ 'no-check-dirty': noCheckDirty }"
-						class="clickable"
-						[routerLink]="['/functional-matrix/' + i.Id]"
-						(mousedown)="$event.stopPropagation()"
-					>
+					&nbsp; @if (i.HasChild) {
+					<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/functional-matrix/' + i.Id]" (mousedown)="$event.stopPropagation()">
 						<ion-icon name="open-outline"></ion-icon>
 					</a>
+					}
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

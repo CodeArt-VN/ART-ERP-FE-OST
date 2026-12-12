@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,12 +11,13 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-value-chain-detail',
 	templateUrl: './value-chain-detail.page.html',
 	styleUrls: ['./value-chain-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ValueChainDetailPage extends PageBase {
 	itemParents: any = [];
 	isBlockBelong = false;
-	
+
 	typeList = [
 		{ Code: 'Primary', Name: 'Primary activities' },
 		{ Code: 'Support', Name: 'Support activities' },
@@ -49,7 +50,7 @@ export class ValueChainDetailPage extends PageBase {
 			Sort: [''],
 		});
 	}
-	buildForm(){
+	buildForm() {
 		this.formGroup = this.formBuilder.group({
 			IDBranch: [this.env.selectedBranch],
 			IDParent: [''],
@@ -80,45 +81,43 @@ export class ValueChainDetailPage extends PageBase {
 			if (this.item.Type) this.formGroup.controls.Type.markAsDirty();
 			if (this.item.IDParent) this.formGroup.controls.IDParent.markAsDirty();
 		}
-		this.changeType({Code:this.item.Type});
+		this.changeType({ Code: this.item.Type });
 	}
 
-	changeType(e){
-		if(e.Code == 'Primary'){
-			let primaryID = this.items?.find(d=> d.Type == 'Primary' && !d.IDParent)?.Id;
-			this.itemParents = this.items.filter(d=> d.Type == 'Primary' && d.IDParent == primaryID)
+	changeType(e) {
+		if (e.Code == 'Primary') {
+			let primaryID = this.items?.find((d) => d.Type == 'Primary' && !d.IDParent)?.Id;
+			this.itemParents = this.items.filter((d) => d.Type == 'Primary' && d.IDParent == primaryID);
+		} else {
+			let supportID = this.items?.find((d) => d.Type == 'Support' && !d.IDParent)?.Id;
+			this.itemParents = this.items.filter((d) => d.Type == 'Support' && d.IDParent == supportID);
 		}
-		else{
-			let supportID = this.items?.find(d=> d.Type == 'Support' && !d.IDParent)?.Id;
-			this.itemParents = this.items.filter(d=> d.Type == 'Support' && d.IDParent == supportID)
-		}
-		let parent = this.items?.find(d=> d.Id == this.formGroup.controls.IDParent.value);
-		if(parent && parent.Type != e.Code){
+		let parent = this.items?.find((d) => d.Id == this.formGroup.controls.IDParent.value);
+		if (parent && parent.Type != e.Code) {
 			this.formGroup.controls.IDParent.setValue(null);
 			this.formGroup.controls.IDParent.markAsDirty();
 		}
 	}
 
-	
 	refresh(event?: any): void {
 		this.preLoadData();
 	}
 	savedState = false;
-	async saveChange(isContinue?:any) {
+	async saveChange(isContinue?: any) {
 		super.saveChange2().then((res: any) => {
 			this.savedState = true;
-			if(!isContinue) this.modalController.dismiss(this.savedState);
-			else{
+			if (!isContinue) this.modalController.dismiss(this.savedState);
+			else {
 				this.buildForm();
 				this.item = {};
 				this.item.Id = 0;
 				this.item.Type = res.Type;
-				this.item.IDParent = res.IDParent
+				this.item.IDParent = res.IDParent;
 				this.loadedData();
 			}
 		});
 	}
-	async closeModal(){
+	async closeModal() {
 		this.modalController.dismiss(this.savedState);
 	}
 	async delete(publishEventCode = this.pageConfig.pageName) {

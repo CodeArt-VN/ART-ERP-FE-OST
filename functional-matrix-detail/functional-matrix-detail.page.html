@@ -12,45 +12,55 @@
 	</ion-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="pageConfig.showSpinner == false">
+	@if (pageConfig.showSpinner == false) {
+	<div class="main-view">
 		<div class="row-full shadow full-screen ion-padding">
 			<ion-grid fixed>
-				<ion-row class="hr-group" *ngFor="let fg of formArray.controls; let i = index">
+				@for (fg of formArray.controls; track fg; let i = $index) {
+				<ion-row class="hr-group">
 					<ion-col size-xs="12" size-sm="12" size-md="12" size-lg="12" size-xl="12">
 						<app-form-control [field]="{id:'Name', label: 'Activity', type : 'textarea', form: $any(fg)}"></app-form-control>
 						<ion-list>
 							<form [formGroup]="$any(fg)">
 								<ion-radio-group [formControlName]="'Type'">
-									<ion-item *ngFor="let type of typeList" lines="none">
+									@for (type of typeList; track type) {
+									<ion-item lines="none">
 										<ion-radio slot="start" [value]="type.Code"> </ion-radio>
 										<ion-label>{{ type.Name | translate }}</ion-label>
 									</ion-item>
+									}
 								</ion-radio-group>
 							</form>
 						</ion-list>
 						<!-- <app-form-control
-							(change)="onTypeChange($event, fg)"
-							[field]="{id:'Type', label: 'Type', type : 'radio', dataSource: typeList, bindLabel: 'Name', bindValue: 'Code', form: fg }"
-						></app-form-control> -->
+                (change)="onTypeChange($event, fg)"
+                [field]="{id:'Type', label: 'Type', type : 'radio', dataSource: typeList, bindLabel: 'Name', bindValue: 'Code', form: fg }"
+              ></app-form-control> -->
 						<!-- <app-form-control [field]="{id:'Code', label:'Code', type : 'text', form : fg }"></app-form-control> -->
-						<div *ngIf="pageConfig.canDelete">
+						@if (pageConfig.canDelete) {
+						<div>
 							<ion-button color="danger" size="small" (click)="deleteFG(fg, i)">
 								<ion-icon slot="start" name="trash-outline"></ion-icon>
 								{{ 'Delete' | translate }}
 							</ion-button>
 						</div>
+						}
 					</ion-col>
 				</ion-row>
+				}
 			</ion-grid>
 		</div>
 	</div>
+	}
 </ion-content>
 <ion-footer collapse="fade">
 	<ion-toolbar>
 		<div slot="start"><ion-button [strong]="true" (click)="addFormGroup({})"> {{'Add' | translate}} </ion-button></div>
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button [strong]="true" *ngIf="pageConfig.canAdd || pageConfig.canEdit" (click)="saveChange()"> {{'Save' | translate}} </ion-button>
+			@if (pageConfig.canAdd || pageConfig.canEdit) {
+			<ion-button [strong]="true" (click)="saveChange()"> {{'Save' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

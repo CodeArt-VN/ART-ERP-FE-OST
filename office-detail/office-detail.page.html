@@ -3,7 +3,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<div class="row-full shadow full-screen">
 			<div class="ion-padding">
 				<ion-grid fixed>
@@ -17,26 +18,20 @@
 							<ion-col size="12" size-sm size-xl="4">
 								<div class="c-control">
 									<label class="c-label" for="Code"
-										>{{'Code' | translate}}
-										<small *ngIf="item.Id">Id: {{item.Id}}</small>
-										<span
-											*ngIf="!formGroup.controls.Code.valid && !formGroup.controls.Code.pending && (formGroup.controls.Code.dirty || submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{'Code' | translate}} @if (item.Id) {
+										<small>Id: {{item.Id}}</small>
+										} @if (!formGroup.controls.Code.valid && !formGroup.controls.Code.pending && (formGroup.controls.Code.dirty || submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<input (change)="saveChange()" class="c-input" id="Code" formControlName="Code" type="text" />
 								</div>
 								<div class="c-control">
 									<label class="c-label" for="Name"
-										>{{'Name' | translate}}
-										<span
-											*ngIf="!formGroup.controls.Name.valid && !formGroup.controls.Name.pending && (formGroup.controls.Name.dirty || submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{'Name' | translate}} @if (!formGroup.controls.Name.valid && !formGroup.controls.Name.pending && (formGroup.controls.Name.dirty ||
+										submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<input class="c-input" id="Name" (change)="saveChange();" formControlName="Name" type="text" />
 								</div>
@@ -44,13 +39,10 @@
 							<ion-col size="12" size-sm size-xl="4">
 								<div class="c-control">
 									<label class="c-label" for="Remark"
-										>{{'Description' | translate}}
-										<span
-											*ngIf="!formGroup.controls.Remark.valid && !formGroup.controls.Remark.pending && (formGroup.controls.Remark.dirty || submitAttempt)"
-											ion-text
-											color="danger"
-											>(*)</span
-										>
+										>{{'Description' | translate}} @if (!formGroup.controls.Remark.valid && !formGroup.controls.Remark.pending &&
+										(formGroup.controls.Remark.dirty || submitAttempt)) {
+										<span ion-text color="danger">(*)</span>
+										}
 									</label>
 									<textarea rows="3" class="c-input remark" id="Remark" formControlName="Remark" type="textarea"></textarea>
 								</div>
@@ -61,5 +53,6 @@
 			</div>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

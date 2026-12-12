@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-branch-detail',
 	templateUrl: './branch-detail.page.html',
 	styleUrls: ['./branch-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BranchDetailPage extends PageBase {
@@ -43,7 +44,7 @@ export class BranchDetailPage extends PageBase {
 		this.id = this.route.snapshot.paramMap.get('id');
 		this.buildForm();
 	}
-	buildForm(){
+	buildForm() {
 		this.formGroup = this.formBuilder.group({
 			IDParent: [''],
 			Type: ['', Validators.required],
@@ -133,26 +134,25 @@ export class BranchDetailPage extends PageBase {
 	// 	}
 	// }
 	savedState = false;
-	async saveChange(isContinue?: any){
-		 this.saveChange2().then((res:any)=>{
-			 this.savedState = true;
-			if(isContinue) {
+	async saveChange(isContinue?: any) {
+		this.saveChange2().then((res: any) => {
+			this.savedState = true;
+			if (isContinue) {
 				this.buildForm();
 				this.formGroup.get('IDParent').setValue(res.IDParent);
 				this.formGroup.get('IDParent').markAsDirty();
 				this.item = null;
 				this.loadedData();
-			}
-			else{
+			} else {
 				this.modalController.dismiss(this.savedState);
 			}
-		 });
+		});
 	}
 	segmentView = 's1';
-	segmentChange(e){
+	segmentChange(e) {
 		this.segmentView = e.detail.value;
-		if(this.segmentView == 's2'){
-		this.env.showLoading('Please wait for a few moments', this.functionalMatrixProvider.read({ IDBranch: this.id })).then((res:any)=>{
+		if (this.segmentView == 's2') {
+			this.env.showLoading('Please wait for a few moments', this.functionalMatrixProvider.read({ IDBranch: this.id })).then((res: any) => {
 				this.functionalMatrixList = res.data;
 				console.log(this.functionalMatrixList);
 			});

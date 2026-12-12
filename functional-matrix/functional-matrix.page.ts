@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, OST_FunctionalMatrixProvider, OST_ValueChainProvider } from 'src/app/services/static/services.service';
@@ -13,6 +13,7 @@ import { BranchDetailPage } from '../branch-detail/branch-detail.page';
 	selector: 'app-functional-matrix',
 	templateUrl: 'functional-matrix.page.html',
 	styleUrls: ['functional-matrix.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FunctionalMatrixPage extends PageBase {
@@ -44,8 +45,7 @@ export class FunctionalMatrixPage extends PageBase {
 				if (data.Code == 'changeBranch') {
 					this.id = null;
 					this.preLoadData(null);
-				}
-				else if(data.Code == this.pageConfig.pageName)this.preLoadData(null);
+				} else if (data.Code == this.pageConfig.pageName) this.preLoadData(null);
 			})
 		);
 		// this.id = this.route.snapshot?.paramMap?.get('id');
@@ -159,7 +159,6 @@ export class FunctionalMatrixPage extends PageBase {
 		});
 		await modal.present();
 		const { data } = await modal.onWillDismiss();
-		
 	}
 
 	async showModalBranch(i) {
@@ -176,7 +175,6 @@ export class FunctionalMatrixPage extends PageBase {
 		const { data } = await modal.onWillDismiss();
 		if (data) this.preLoadData(null);
 		// return await modal.present();
-
 	}
 
 	parentBranch;
